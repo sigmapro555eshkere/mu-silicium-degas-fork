@@ -1,24 +1,17 @@
-<img align="right" src="assets/xiaomi-14t.png" width="300" alt="Xiaomi 14T">
+<img align="right" src="assets/xiaomi-14t.png" width="270" alt="Xiaomi 14T">
 
-# Windows 11 ARM64 и UEFI на Xiaomi 14T
+# Fedora Linux на Xiaomi 14T
 
-[English](README.md) | **Русский**
+[English](README.md) · **Русский**
 
-[![Latest UEFI](https://img.shields.io/github/v/release/soundrust5/Port-woa-uefi-Xiaomi-14T?include_prereleases&label=UEFI)](https://github.com/soundrust5/Port-woa-uefi-Xiaomi-14T/releases/latest)
+Экспериментальный порт загружает Fedora 45 с внутреннего накопителя UFS на Xiaomi 14T (`degas`, MediaTek MT6897). Пункт **LINUX** в модифицированной Mu Silicium UEFI передаёт управление EFI stub ядра Linux для ARM64.
 
-Экспериментальный порт для **Xiaomi 14T (`degas`, MT6897)**. В Windows работают восемь ядер CPU, framebuffer-экран, мультитач и накопитель UFS.
+На телефоне Fedora загружается до сеанса Plasma Mobile с работающим тачскрином и ускорением OpenGL на Mali-G615. Также проверены передача данных по Wi-Fi и LTE, сканирование и сопряжение Bluetooth, стереодинамики и встроенный микрофон.
 
-> [!CAUTION]
-> Если сомневаетесь или боитесь устанавливать UEFI, закройте этот репозиторий. Устанавливайте на свой риск. Порт ещё не закончен и может привести к неработоспособности телефона. Сначала сохраните данные; мы не несём ответственности за повреждённые устройства.
+- [Статус проекта и оборудования](guide/Russian/status.md)
+- [Сборка UEFI для Linux (на английском)](LINUX.md)
+- [Исходники ядра Linux](https://github.com/sigmapro555eshkere/linux-degas)
 
-- [Статус](guide/Russian/status.md)
-- [Установка UEFI](guide/Russian/installation.md)
-- [Скачать UEFI](https://github.com/soundrust5/Port-woa-uefi-Xiaomi-14T/releases/latest)
-- [WoA Helper для Android](apps/woa-helper-degas/DEGAS-ADAPTATION.md)
-- [Сборка из исходников](SOURCE.md)
-
-Публичного гайда по установке Windows пока нет.
-
-Автор проекта: [soundrust5](https://github.com/soundrust5).
+За основу взят [порт UEFI для Xiaomi 14T от soundrust5](https://github.com/soundrust5/Port-woa-uefi-Xiaomi-14T). Для прошивки из этого репозитория проверены сборка и упаковка на хосте. Статус оборудования основан на прогонах экспериментальных образов на телефоне.
 
 <br clear="both">

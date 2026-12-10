@@ -1,58 +1,26 @@
-# Xiaomi 14T — project status
+# Xiaomi 14T Linux port status
 
-[Home](../../README.md) | **English** | [Русский](../Russian/status.md)
+[Home](../../README.md) · **English** · [Русский](../Russian/status.md)
 
-Device: **Xiaomi 14T / degas / MediaTek MT6897**. Updated: **30 October 2026**.
+Device: **Xiaomi 14T (`degas`, MediaTek MT6897)**. Updated **10 December 2026** from the port test log.
 
-The maintainer estimates that AI assisted around 70% of development.
+The results describe development images tested on the phone. For this checkout of the firmware, the RELEASE build and boot image packaging were verified on the host. A hardware boot of that exact package is pending.
 
-✅ Working · 🟡 Partial · 🚧 In development · ❌ Not implemented · ❔ Not verified
+| Component | Result |
+| --- | --- |
+| UEFI and Fedora | The **LINUX** entry boots Fedora 45 to `multi-user.target` and to a Plasma Mobile session. |
+| Internal UFS and packages | Fedora mounts its Btrfs root filesystem read-write from internal UFS. DNF installed `tree` from a local repository. |
+| Display and touch | The built-in display and FT3683 touchscreen work in Plasma Mobile. The display was tested at 120 Hz. |
+| GPU | Mali-G615 hardware OpenGL works in KWin through Panthor and Mesa. |
+| Physical buttons | Power and both volume buttons were tested in Fedora. |
+| USB device mode | USB networking and SSH work. |
+| Wi-Fi | Association, DHCP and HTTPS were tested. WLAN came up after a control reboot. |
+| LTE mobile data | NetworkManager and ModemManager established an LTE connection and transferred HTTPS traffic. Radio initialization depended on the boot path in earlier tests. |
+| Bluetooth | The controller came up after reboot. BLE scanning and classic Bluetooth pairing worked. Bluetooth audio remains unverified. |
+| GNSS | Fedora received valid NMEA sentences via the HyperOS GNSS userspace. Satellite reception and a position fix remain unverified. |
+| Audio | Both built-in speakers and microphone recording via PipeWire were confirmed after reboot. |
+| Battery | The BQ28Z610 reports capacity and voltage. UPower and Plasma show the charge level. |
+| Vibration | The AW86927 motor was tested in Fedora. |
+| Waydroid | Android 13 reached boot completion with software rendering. The container obtained an IP address and reached its gateway. |
 
-| Component | Status |
-| --- | :---: |
-| UEFI | ✅ |
-| Windows boot from UFS (WinPE) | ✅ |
-| Full Windows installation | ✅ |
-| CPU | ✅ |
-| All CPU cores / SMP | ✅ |
-| Display | ✅ |
-| GPU acceleration | ❌ |
-| Touchscreen | ✅ |
-| Internal storage — UFS | 🟡 (slow) |
-| Volume buttons | ✅ UEFI and Windows |
-| Power button | ✅ UEFI; 5-second hold opens shutdown confirmation in Windows |
-| USB host | ❌ |
-| USB device | ❌ |
-| USB Power Delivery | ❔ |
-| Charging control | ❔ |
-| Battery reporting | ❔ |
-| Wi-Fi | 🚧 |
-| Bluetooth | 🚧 |
-| NFC | ❌ |
-| Mobile data / cellular modem | ❌ |
-| Calls / SMS | ❌ |
-| GNSS / GPS | ❌ |
-| Speakers | ❌ |
-| Microphones | ❌ |
-| Bluetooth audio | 🚧 |
-| Rear cameras | ❌ |
-| Front camera | ❌ |
-| Fingerprint reader | ❌ |
-| Vibration motor | ❌ |
-| Accelerometer | ❌ |
-| Gyroscope | ❌ |
-| Compass / magnetometer | ❌ |
-| Ambient light sensor | ❌ |
-| Proximity sensor | ❌ |
-| Temperature sensors / software thermal throttling | ✅ |
-| Automatic brightness | ❌ |
-| Sleep / resume | ❌ Unavailable; not tested |
-| TPM | ❌ |
-
-Windows has eight working cores, frequency scaling and boost, 10.4 GB RAM, multitouch and framebuffer display output. UFS read/write works but remains slow.
-
-Android boots directly from UEFI. Radio initialization tests pass; Wi-Fi firmware startup, network connection and a Windows Wi-Fi driver are still unfinished.
-
-Temperature readings and software throttling work. Long-term thermal protection remains unverified; sleep/resume is unavailable.
-
-[Install UEFI](installation.md)
+The port log does not confirm calls or SMS, cameras, NFC, fingerprint reading, USB host mode, charging control or system suspend and resume.
