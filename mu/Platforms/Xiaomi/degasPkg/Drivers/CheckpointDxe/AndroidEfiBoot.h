@@ -6,8 +6,27 @@
 #include "AndroidMemoryView.h"
 
 #define ANDROID_IMAGE_BASE 0x42200000ULL
+// Размер и CRC32 принадлежат конкретному ядру. Если рядом лежит сгенерированный
+// `AndroidImageConfig.h` (его пишет `tools/extract_kernel.py --header`), берём
+// значения оттуда. Иначе остаются числа релизного ядра — и образ работает
+// ровно как раньше.
+//
+// Зачем так: ядро из стокового `boot.img` — это 6.1.187-Luminaire с KernelSU
+// (31275520 байт, CRC32 0x3d47dc99), а релизное — 6.1.138 без KernelSU
+// (0x21caa00, 0xd83afbc1). Прямой старт релизного ядра лишает устройство root,
+// потому что KernelSU живёт в ядре. Замена ядра не должна требовать правки
+// кода: меняется только сгенерированный заголовок.
+#if defined(__has_include)
+#if __has_include("AndroidImageConfig.h")
+#include "AndroidImageConfig.h"
+#endif
+#endif
+#ifndef ANDROID_IMAGE_SIZE
 #define ANDROID_IMAGE_SIZE 0x21caa00U
+#endif
+#ifndef ANDROID_IMAGE_CRC
 #define ANDROID_IMAGE_CRC  0xd83afbc1U
+#endif
 #define ANDROID_FDT_BASE   0x47c80000ULL
 #define ANDROID_FDT_LIMIT  0x80000U
 #define ANDROID_INITRD_MIN 0x66f00000ULL

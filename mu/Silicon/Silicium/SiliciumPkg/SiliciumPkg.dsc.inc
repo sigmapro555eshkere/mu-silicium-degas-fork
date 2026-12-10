@@ -8,7 +8,11 @@
 ##
 
 [BuildOptions]
-  RELEASE_CLANGPDB_*_CC_FLAGS = -D MDEPKG_NDEBUG
+  # HACK(degas): было "-D MDEPKG_NDEBUG". Этот макрос превращает DEBUG() в
+  # `if (FALSE)`, то есть вырезает вывод на этапе компиляции, и уже никакие PCD
+  # его не вернут. Именно поэтому в RELEASE-образе не было ни одной строки
+  # прошивки, хотя строки в FVMAIN присутствовали.
+  RELEASE_CLANGPDB_*_CC_FLAGS = -Wno-unused-function
   *_CLANGPDB_*_CC_FLAGS       = -Wno-unused-const-variable -Wno-sometimes-uninitialized -Wno-unaligned-access -Wno-deprecated-non-prototype
   *_CLANGPDB_*_CC_FLAGS       = -D CLANG -D ENABLE_SECUREBOOT=$(ENABLE_SECUREBOOT)
   *_CLANGPDB_AARCH64_CC_FLAGS = -D __DEPRECATED_AARCH64_4K_RUNTIME_GRANULARITY
@@ -70,9 +74,19 @@
   gEfiMdePkgTokenSpaceGuid.PcdDebugClearMemoryValue|0xAF
   gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x8007EE0F
 !else
-  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x00
+  # HACK(degas): было 0x00 — без DEBUG_PRINT_ENABLED (0x02) DebugPrintEnabled()
+  # всегда FALSE. 0x0B = DEBUG_PRINT_ENABLED|ASSERT_BREAKPOINT|ASSERT_DEADLOOP.
+  # ASSERT_ENABLED (0x01) намеренно НЕ включён: он тянет __DATE__/__TIME__ из
+  # BaseDebugLibSerialPort и делает сборку недетерминированной.
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x0B
   gEfiMdePkgTokenSpaceGuid.PcdDebugClearMemoryValue|0x00
-  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x00000000
+  # HACK(degas): было 0x00000000. DEBUG_ERROR = 0x80000000, и без этого бита
+  # DEBUG((DEBUG_ERROR,...)) молча пропадает: BaseDebugLibSerialPort/DebugLib.c
+  # делает `if ((ErrorLevel & GetDebugPrintErrorLevel ()) == 0) return;`,
+  # а GetDebugPrintErrorLevel возвращает ровно этот PCD. Проверено на железе:
+  # с 0x4F в логе 01:36 не было ни одной строки CheckpointDxe, хотя строки
+  # лежали в FVMAIN. 0x8000004F = ERROR|INFO|LOAD|WARN|INIT.
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x8000004F
 !endif
   gEfiMdePkgTokenSpaceGuid.PcdPostCodePropertyMask|0
   gEfiMdePkgTokenSpaceGuid.PcdSpinLockTimeout|10000000
@@ -163,8 +177,10 @@
   SerialPortLib|SiliciumPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.inf
   DebugLib|MdePkg/Library/BaseDebugLibSerialPort/BaseDebugLibSerialPort.inf
 !else
-  SerialPortLib|MdePkg/Library/BaseSerialPortLibNull/BaseSerialPortLibNull.inf
-  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  # HACK(degas): было BaseSerialPortLibNull + BaseDebugLibNull, то есть в
+  # RELEASE весь DEBUG() уходил в никуда. Для bring-up нужен реальный приёмник.
+  SerialPortLib|degasPkg/Library/RamSerialPortLib/RamSerialPortLib.inf
+  DebugLib|MdePkg/Library/BaseDebugLibSerialPort/BaseDebugLibSerialPort.inf
 !endif
   DebugAgentLib|MdeModulePkg/Library/DebugAgentLibNull/DebugAgentLibNull.inf
   DebugPrintErrorLevelLib|MdePkg/Library/BaseDebugPrintErrorLevelLib/BaseDebugPrintErrorLevelLib.inf

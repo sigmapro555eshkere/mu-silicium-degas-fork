@@ -21,3 +21,9 @@ mu/Conf/
 *.wim
 *.img
 *.dmp
+.venv/
+*.fd
+*.elf
+mu/BootShim/BootShim.bin
+mu/Platforms/Xiaomi/degasPkg/Drivers/CheckpointDxe/AndroidImageConfig.h
+mu/Platforms/Xiaomi/degasPkg/Drivers/CheckpointDxe/MainlineImageConfig.h

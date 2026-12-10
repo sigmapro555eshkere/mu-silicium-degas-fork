@@ -22,7 +22,18 @@ STATIC VOID ApJournalCanaryCheck(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop){
  if(Valid)Dumped=DegasApJournalReportAndDump(Previous);
  DEBUG((DEBUG_ERROR,"DEGAS APJ CANARY previous_boot_exact_match=%u\n",I==1024));
  DEBUG((DEBUG_ERROR,"DEGAS APJ GENERIC previous_valid=%u raw_dump_complete=%u\n",Valid,Dumped));
+#if !DEGAS_ANDROID_EFI_BOOT
  Label(Gop,500,Valid?"RAM JOURNAL RETAINED":"RAM JOURNAL NOT FOUND");
+#else
+ // В сборке с прямым стартом Android журнала не бывает по построению: зону
+ // 0x480ae000 пишет только Windows-путь (Parking.h -> DegasApJournalInitialize),
+ // а он в этой ветке не компилируется, и само ядро Android туда не пишет.
+ // Кроме того, зона лежит ВНУТРИ dmesg-области Android-ramoops
+ // (0x48090000 + 0xe0000), поэтому читать её как «наш» журнал бессмысленно.
+ // Наблюдение оставляем в DEBUG, с экрана убираем: единственная консоль не
+ // должна показывать ложную ошибку.
+ (VOID)Valid;(VOID)Dumped;
+#endif
 }
 STATIC inline VOID ApJournalRetentionTest(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop){
  STATIC UINT32 Old[DEGAS_APJ_WORDS];BOOLEAN Ok;

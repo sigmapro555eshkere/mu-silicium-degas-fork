@@ -40,8 +40,29 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR Regions[]={
 #endif
 {"GCE tables and packet",DEGAS_GCE_ARENA_BASE,DEGAS_GCE_ARENA_SIZE,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,UNCACHED_UNBUFFERED},
 {"UFS DMA",0x44470000,0x10000,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,UNCACHED_UNBUFFERED},
-{"AP journal test slot30",0x480ae000,0x1000,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,UNCACHED_UNBUFFERED},
-{"Ramoops",0x480af000,0x40000,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,UNCACHED_UNBUFFERED},
+// mainline Image для пункта LINUX. Отдельно от стокового Android-ядра на
+// 0x42200000: если оба пути делят один адрес, boot.img с mainline ломает
+// возврат в Android (проверено 2026-11-21, ANDROID дал EFI_CRC_ERROR).
+// Без этой записи область не попадает в MMU и MainlineBoot читает мусор.
+// 0x44600000 выровнен на 2 МиБ, 36 МиБ с запасом на рост Image; регион
+// кончается 0x46a00000, зона ядра начинается только с 0x48090000.
+{"mainline Image",0x44600000,0x2400000,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,WRITE_BACK},
+// Зона ramoops, в которую пишет ЯДРО: адрес и размер из его же cmdline
+// (ramoops.mem_address=0x48090000, mem_size=0xe0000), а не подобраны.
+//
+// Почему одна запись, а не две. Внутри этой зоны лежат ещё два места:
+//   AP journal test slot30  0x480ae000 + 0x1000
+//   Ramoops (лог прошивки)  0x480af000 + 0x40000
+// Раньше они были отдельными записями, а 0x48090000..0x480ae000 (120 КиБ) не
+// были замаплены вовсе. MainlineDumpKernelLog() читал начало зоны и получал
+// недействительный адрес: исключение в DXE ДО отрисовки меню, поэтому в
+// прогоне 23:40 исчезли оба пункта ANDROID/LINUX. Чтение по незамапленному
+// адресу в DXE — это падение, а не «мусор».
+//
+// Отдельные записи APJ/Ramoops при этом НЕ нужны: они полностью входят в
+// зону ядра. Дублировать их значило бы получить перекрывающиеся регионы в
+// карте памяти (проверено расчётом: перекрытие 794624 байт).
+{"Kernel ramoops zone",0x48090000,0xe0000,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,UNCACHED_UNBUFFERED},
 {"Display Reserved",0xfcc2f000,0xcea000,AddMem,MEM_RES,SYS_MEM_CAP,Reserv,WRITE_THROUGH},
 #include "../../Include/ExpandedRam.inc"
 {"Display MMIO",0x14000000,0x800000,AddDev,MMAP_IO,UNCACHEABLE,MmIO,NS_DEVICE}

@@ -10,6 +10,41 @@
 #include <Library/SerialPortLib.h>
 #include <Library/BaseLib.h>
 
+// HACK(degas): без предварительно созданного заголовка SerialPortWrite молча
+// возвращал 0, поэтому лог не писался никогда. Теперь зона инициализируется
+// сама, если заголовок невалиден.
+//
+// Раскладка обязана совпадать с ядром: fs/pstore/ram_core.c:33
+//   struct persistent_ram_buffer { uint32_t sig; atomic_t start; atomic_t size;
+//                                  uint8_t data[]; };
+// то есть 12 байт заголовка и данные с +12. Проверено на железе 2026-11-21:
+// ядро увидело сигнатуру, сделало persistent_ram_save_old() и не обнулило зону.
+#define ZONE_BASE    0x480af000
+#define ZONE_HEADER  12
+#define ZONE_CAP     (0x40000 - ZONE_HEADER)
+#define ZONE_SIG     0x43474244
+
+STATIC
+VOID
+ZoneReset (
+  volatile UINT32 *H
+  )
+{
+  H[0]=0; H[1]=0; H[2]=0;
+  MemoryFence ();
+  H[0]=ZONE_SIG;
+  MemoryFence ();
+}
+
+STATIC
+BOOLEAN
+ZoneValid (
+  volatile UINT32 *H
+  )
+{
+  return H[0]==ZONE_SIG && H[1]<ZONE_CAP && H[2]<=ZONE_CAP;
+}
+
 /**
   Initialize the serial device hardware.
 
@@ -54,17 +89,17 @@ SerialPortWrite (
   IN UINTN  NumberOfBytes
   )
 {
-  volatile UINT32 *H=(volatile UINT32 *)(UINTN)0x480af000;
-  volatile UINT8 *D=(volatile UINT8 *)(UINTN)0x480af00c;
-  UINT32 Cap=0x40000-12, Pos, Size;
+  volatile UINT32 *H=(volatile UINT32 *)(UINTN)ZONE_BASE;
+  volatile UINT8 *D=(volatile UINT8 *)(UINTN)(ZONE_BASE+ZONE_HEADER);
+  UINT32 Cap=ZONE_CAP, Pos, Size;
   BOOLEAN InterruptsEnabled;
   if (Buffer==NULL || NumberOfBytes==0) return 0;
   // Timer callbacks also log. Protect both payload and ring metadata from
   // preemption on this single-CPU platform; never enable an initially masked IRQ.
   InterruptsEnabled=SaveAndDisableInterrupts();
-  if (H[0]!=0x43474244 || H[1]>=Cap || H[2]>Cap) {
-    SetInterruptState(InterruptsEnabled);return 0;
-  }
+  // HACK(degas): раньше здесь был `return 0` при отсутствии заголовка —
+  // то есть без предварительно созданной зоны лог не писался никогда.
+  if (!ZoneValid (H)) ZoneReset (H);
   Pos=H[1]; Size=H[2];
   for(UINTN I=0;I<NumberOfBytes;I++){D[Pos]=Buffer[I];Pos++;if(Pos==Cap)Pos=0;if(Size<Cap)Size++;}
   MemoryFence();H[1]=Pos;H[2]=Size;

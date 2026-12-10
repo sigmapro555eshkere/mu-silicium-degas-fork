@@ -15,7 +15,7 @@ STATIC EFI_STATUS DrawMiLogo(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop){
  FreePool(Pixels);return S;
 }
 STATIC EFI_STATUS DrawBootChoice(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop,UINTN Index,BOOLEAN Selected){
- CONST CHAR8 *Text=Index?"WINDOWS":"ANDROID";CONST UINTN W=600,H=80,Scale=4;
+ CONST CHAR8 *Text=Index?"LINUX":"ANDROID";CONST UINTN W=600,H=80,Scale=4;
  EFI_GRAPHICS_OUTPUT_BLT_PIXEL *Pixels;UINTN I,R,C,J,K,X=216,At;EFI_STATUS S;
  Pixels=AllocatePool(W*H*sizeof(*Pixels));if(!Pixels)return EFI_OUT_OF_RESOURCES;
  for(I=0;I<W*H;I++){Pixels[I].Blue=Pixels[I].Green=Pixels[I].Red=Selected?255:0;Pixels[I].Reserved=0;}

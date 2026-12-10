@@ -77,7 +77,10 @@ PrintFirmwareVersion ()
   // Print UEFI Version Message
   DEBUG ((EFI_D_WARN, "\n"));
   DEBUG ((EFI_D_WARN, "Project Silicium for %a %a\n",            FixedPcdGetPtr (PcdSmbiosSystemManufacturer), FixedPcdGetPtr (PcdSmbiosSystemModel)));
-  DEBUG ((EFI_D_WARN, "Firmware Version %s Build at %a on %a\n", PcdGetPtr (PcdFirmwareVersionString), __TIME__, __DATE__));
+  // HACK(degas): было "Build at %a on %a" с __TIME__/__DATE__. Эти макросы
+  // вшивают момент компиляции, и сборка перестаёт быть детерминированной
+  // (Sec.efi расходился ровно в них). Для bring-up важна воспроизводимость.
+  DEBUG ((EFI_D_WARN, "Firmware Version %s\n", PcdGetPtr (PcdFirmwareVersionString)));
   DEBUG ((EFI_D_WARN, "\n"));
 }
 #endif

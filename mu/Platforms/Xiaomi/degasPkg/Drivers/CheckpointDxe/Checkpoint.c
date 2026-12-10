@@ -280,6 +280,7 @@ STATIC VOID UfsEnableTest(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop,BOOLEAN SpeedOnly){
 }
 #include "ApJournalRetention.h"
 #include "BootAndroid.h"
+#include "MainlineBoot.h"
 #include "CpuProbe.h"
 #include "CpuCacheVisibility.h"
 #include "CpuDvfsSnapshot.h"
@@ -320,7 +321,7 @@ STATIC VOID ButtonTest(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop){
 #endif
   if(Edges==4){
    if(Selected==0){BootAndroid(Gop);continue;}
-   UfsEnableTest(Gop,FALSE);return;
+   MainlineBoot(Gop);continue;
   }
   if(Edges!=1 && Edges!=2)continue;
   if(EFI_ERROR(DrawBootChoice(Gop,Selected,FALSE)))break;
@@ -340,6 +341,7 @@ STATIC EFI_STATUS RunMenu(VOID){
  }
  if(EFI_ERROR(S))return S;
  S=DrawMiLogo(Gop);if(EFI_ERROR(S))return S;
+ MainlineDumpKernelLog();
  ApJournalCanaryCheck(Gop);
  ButtonTest(Gop);
  return EFI_SUCCESS;

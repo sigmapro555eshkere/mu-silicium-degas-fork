@@ -4,6 +4,8 @@
 
 **English** | [Русский](README.ru-RU.md)
 
+[Linux UEFI build for Xiaomi 14T](LINUX.md)
+
 [![Latest UEFI](https://img.shields.io/github/v/release/soundrust5/Port-woa-uefi-Xiaomi-14T?include_prereleases&label=UEFI)](https://github.com/soundrust5/Port-woa-uefi-Xiaomi-14T/releases/latest)
 
 Experimental port for **Xiaomi 14T (`degas`, MT6897)**. Windows boots with eight CPU cores, a framebuffer display, multitouch and UFS storage.

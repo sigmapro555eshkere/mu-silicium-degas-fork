@@ -1,0 +1,19 @@
+diff --git a/mu/Platforms/Xiaomi/degasPkg/Drivers/CheckpointDxe/BootLook.h b/mu/Platforms/Xiaomi/degasPkg/Drivers/CheckpointDxe/BootLook.h
+index 111112e..a759c60 100644
+--- a/mu/Platforms/Xiaomi/degasPkg/Drivers/CheckpointDxe/BootLook.h
++++ b/mu/Platforms/Xiaomi/degasPkg/Drivers/CheckpointDxe/BootLook.h
+@@ -7,7 +7,13 @@ STATIC EFI_STATUS DrawMiLogo(EFI_GRAPHICS_OUTPUT_PROTOCOL *Gop){
+   Count=(UINTN)mDegasMiLogoRle[I]|((UINTN)mDegasMiLogoRle[I+1]<<8);
+   if(!Count || Count>Total-N){FreePool(Pixels);return EFI_COMPROMISED_DATA;}
+   for(J=0;J<Count;J++,N++){
+-   Pixels[N].Blue=Pixels[N].Green=Pixels[N].Red=mDegasMiLogoRle[I+2];Pixels[N].Reserved=0;
++   // Хранится одна яркость (зелёный канал): логотип зелёный на чёрном.
++   // Цвет восстанавливается постоянными долями — без плавающей точки.
++   UINTN V=mDegasMiLogoRle[I+2];
++   UINTN R=(V*DEGAS_LOGO_R_NUM)/DEGAS_LOGO_R_DEN;
++   UINTN B=(V*DEGAS_LOGO_B_NUM)/DEGAS_LOGO_B_DEN;
++   Pixels[N].Red=(UINT8)R;Pixels[N].Green=(UINT8)V;Pixels[N].Blue=(UINT8)B;
++   Pixels[N].Reserved=0;
+   }
+  }
+  if(I!=sizeof(mDegasMiLogoRle) || N!=Total){FreePool(Pixels);return EFI_COMPROMISED_DATA;}
