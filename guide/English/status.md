@@ -2,9 +2,9 @@
 
 [Home](../../README.md) · **English** · [Русский](../Russian/status.md)
 
-Device: **Xiaomi 14T (`degas`, MediaTek MT6897)**. Updated **10 December 2026** from the port test log.
+Device: **Xiaomi 14T (`degas`, MediaTek MT6897)**. Updated **10 December 2026**
 
-The results describe development images tested on the phone. For this checkout of the firmware, the RELEASE build and boot image packaging were verified on the host. A hardware boot of that exact package is pending.
+The results describe development images tested on the phone. 
 
 | Component | Result |
 | --- | --- |
