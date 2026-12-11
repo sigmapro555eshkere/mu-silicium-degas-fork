@@ -6,7 +6,7 @@
 
 This experimental port boots Fedora 45 from internal UFS storage on the Xiaomi 14T (`degas`, MediaTek MT6897). The modified Mu Silicium UEFI adds a **LINUX** menu entry that hands off to the EFI stub of the ARM64 Linux kernel.
 
-On the phone, Fedora reaches a Plasma Mobile session with working touch input and OpenGL acceleration on the Mali-G615. Wi-Fi and LTE data, Bluetooth scanning and pairing, stereo speakers and the built-in microphone have also been tested.
+On the phone, Fedora reaches a Plasma Mobile session with working touch input and Vulkan acceleration on the Mali-G615 through [Zink and PanVK](distro/README.md). Wi-Fi and LTE data, Bluetooth scanning and pairing, stereo speakers and the built-in microphone have also been tested.
 
 - [Hardware and project status](guide/English/status.md)
 - [Build the Linux UEFI firmware](LINUX.md)

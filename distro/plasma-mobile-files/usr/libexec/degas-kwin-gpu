@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+render_node=/dev/dri/by-path/platform-13000000.gpu-render
+display_card=/dev/dri/by-path/platform-efi-framebuffer.0-card
+
+if [ -r "$render_node" ] && [ -c "$display_card" ] &&
+   [ -r /opt/degas-mesa-26.3.1/lib64/gbm/dri_gbm.so ] &&
+   [ -r /opt/degas-mesa-26.3.1/lib64/libGLX_mesa.so.0 ] &&
+   [ -n "${RUNTIME_DIRECTORY:-}" ]; then
+    # HACK(degas): The distribution binary's file capability blocks the private
+    # Mesa library path. Copy the installed version without file capabilities.
+    if install -m 700 /usr/bin/kwin_wayland "$RUNTIME_DIRECTORY/kwin_wayland"; then
+        . /etc/xdg/plasma-workspace/env/degas-mesa.sh
+        export PATH="$RUNTIME_DIRECTORY:$PATH"
+        export KWIN_RENDER_NODES="$render_node"
+        export KWIN_DRM_DEVICES="$render_node:$display_card"
+    fi
+fi
+
+exec /usr/bin/kwin_wayland_wrapper "$@"
